@@ -1,0 +1,6 @@
+.DS_Store
+.env
+.env.*
+__pycache__/
+ownbrief-ownbrief/data/postgres/*
+!ownbrief-ownbrief/data/postgres/.gitkeep

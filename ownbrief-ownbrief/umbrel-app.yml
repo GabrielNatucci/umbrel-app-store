@@ -1,0 +1,25 @@
+manifestVersion: 1
+id: ownbrief-ownbrief
+disabled: false
+name: Ownbrief
+tagline: Seus feeds RSS e Atom em um só lugar
+icon: https://raw.githubusercontent.com/GabrielNatucci/Ownbrief/73483c2740bf90c35822c181d8cc79e8ec9606cb/frontend/public/favicon.svg
+category: media
+version: "0.1.1"
+port: 3081
+path: ""
+description: >-
+  Agregador de notícias RSS e Atom. Organize feeds em pastas, acompanhe o que
+  falta ler e guarde seus artigos favoritos. A interface está disponível em
+  português, inglês e espanhol.
+website: https://github.com/GabrielNatucci/Ownbrief
+repo: https://github.com/GabrielNatucci/Ownbrief
+support: https://github.com/GabrielNatucci/Ownbrief/issues
+developer: Ownbrief
+dependencies: []
+gallery:
+  - https://raw.githubusercontent.com/GabrielNatucci/Ownbrief/73483c2740bf90c35822c181d8cc79e8ec9606cb/docs/white-theme.png
+  - https://raw.githubusercontent.com/GabrielNatucci/Ownbrief/73483c2740bf90c35822c181d8cc79e8ec9606cb/docs/dark-theme.png
+storage:
+  dataRoot: data
+releaseNotes: Primeira versão para a loja comunitária do Umbrel.
