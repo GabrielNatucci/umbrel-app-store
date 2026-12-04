@@ -2,5 +2,5 @@
 .env
 .env.*
 __pycache__/
-ownbrief-ownbrief/data/postgres/*
-!ownbrief-ownbrief/data/postgres/.gitkeep
+/gabriel-ownbrief/data/postgres/*
+!/gabriel-ownbrief/data/postgres/.gitkeep

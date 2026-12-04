@@ -4,7 +4,7 @@ Loja comunitária pessoal para reunir apps no umbrelOS.
 
 ## Apps disponíveis
 
-- **Ownbrief** (`ownbrief-ownbrief`) — agregador de feeds RSS e Atom para
+- **Ownbrief** (`gabriel-ownbrief`) — agregador de feeds RSS e Atom para
   umbrelOS 2.0.1 em Intel x86_64.
 
 Para adicionar a loja, abra a **App Store** do Umbrel, entre em **Community
@@ -14,16 +14,16 @@ abra-o pelo painel do Umbrel.
 
 ## Adicionar apps à loja
 
-1. Preserve `id: ownbrief` no arquivo `umbrel-app-store.yml`. O nome visível
-   da loja é **Loja do Gabriel**. O prefixo `ownbrief-` mantém a compatibilidade
-   com o ID histórico da loja.
-2. Escolha um ID único com esse prefixo, como `ownbrief-meu-app`. Crie uma
+1. Preserve `id: gabriel` no arquivo `umbrel-app-store.yml`. Use o prefixo
+   `gabriel-` nos IDs dos apps desta loja.
+2. Escolha um ID único com esse prefixo, como `gabriel-meu-app`. Crie uma
    pasta na raiz com esse mesmo nome e inclua nela `umbrel-app.yml` e
    `docker-compose.yml`. Use o ID completo no campo `id` do manifesto.
    [Template oficial](https://github.com/getumbrel/umbrel-community-app-store/tree/1b147ae7209f42ef37917a94af2d99cf5b77cc7d)
-3. Defina uma porta livre no manifesto, configure o proxy para o serviço do
-   app e use imagens compatíveis com a arquitetura de destino. Para dados
-   persistentes, use caminhos sob `${APP_DATA_DIR}`.
+3. Defina uma porta livre no manifesto e configure o `APP_HOST` do proxy
+   com o nome do contêiner no formato `<id-do-app>_<serviço>_1`. Use imagens
+   compatíveis com a arquitetura de destino. Para dados persistentes, use
+   caminhos sob `${APP_DATA_DIR}/data`.
 4. Valide a instalação e a atualização no Umbrel. Em versões posteriores,
    aumente a versão no manifesto e preserve o ID, o diretório e os caminhos
    de dados do app.
@@ -71,12 +71,16 @@ Eles usam respostas de registro simuladas.
 
 ### Dados e compatibilidade
 
-Preserve o ID `ownbrief-ownbrief`, o diretório de mesmo nome e o volume
-persistente do PostgreSQL 16 em `${APP_DATA_DIR}/data/postgres`. O Umbrel
-gerencia essa raiz de dados e deriva `APP_SEED` para o ID do app. O Compose
-usa esse valor como senha do banco. Ao transferir dados para outro
-Umbrel, prefira backup lógico e restauração para usar a credencial da instalação
-de destino. Faça backup antes de atualizar ou desinstalar.
+Preserve o ID `gabriel-ownbrief`, o diretório de mesmo nome e o volume
+persistente do PostgreSQL 16 em `${APP_DATA_DIR}/data/postgres` nas próximas
+atualizações. O Umbrel gerencia essa raiz de dados e deriva `APP_SEED` para o
+ID do app. O Compose usa esse valor como senha do banco.
+
+O Umbrel trata `gabriel-ownbrief` como uma nova instalação, com
+`APP_DATA_DIR` e `APP_SEED` próprios. Para recuperar dados da instalação
+anterior (`ownbrief-ownbrief`) ou transferi-los para outro Umbrel, restaure
+um backup lógico no banco da instalação de destino, com a credencial dela.
+Faça backup antes de atualizar ou desinstalar.
 
 Se já usava o Ownbrief pelo Dockge, a instalação nativa começa com seu próprio
 banco. Para transferir os dados, faça um `pg_dump` na origem e restaure em uma

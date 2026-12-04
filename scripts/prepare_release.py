@@ -10,7 +10,7 @@ from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-APP = Path(__file__).resolve().parents[1] / "ownbrief-ownbrief"
+APP = Path(__file__).resolve().parents[1] / "gabriel-ownbrief"
 SOURCE = "https://github.com/GabrielNatucci/Ownbrief"
 PACKAGE = "gabrielnatucci/ownbrief"
 VERSION = r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"
@@ -99,7 +99,7 @@ def prepare_release(metadata, app=APP):
     if "disabled: false\n" in manifest_text:
         previous = tuple(map(int, current[1].split(".")))
         if tuple(map(int, version.split("."))) <= previous:
-            raise ValueError("A nova versão da loja deve ser maior que a atual.")
+            raise ValueError("A nova versão do Ownbrief deve ser maior que a atual.")
 
     for component in ("backend", "frontend"):
         image = metadata[component]
