@@ -1,17 +1,45 @@
-# Loja comunitária do Ownbrief
+# Loja do Gabriel
 
-Loja nativa para **umbrelOS 2.0.1 em Intel x86_64**. O app usa o prefixo
-`ownbrief-`, a porta `3081` do gateway autenticado do Umbrel e a rede privada
-do app para o nginx e a API. A interface acessa `/api/v1` e `/health` na mesma
-origem. O Compose usa imagens públicas, sem builds no Umbrel.
-[Template oficial](https://github.com/getumbrel/umbrel-community-app-store/tree/1b147ae7209f42ef37917a94af2d99cf5b77cc7d)
-· [Gateway do umbrelOS 2.0.1](https://github.com/getumbrel/umbrel/blob/2.0.1/packages/umbreld/source/modules/app-gateway/app-gateway.ts)
+Loja comunitária pessoal para reunir apps no umbrelOS.
 
-## Preparar a primeira versão
+## Apps disponíveis
+
+- **Ownbrief** (`ownbrief-ownbrief`) — agregador de feeds RSS e Atom para
+  umbrelOS 2.0.1 em Intel x86_64.
+
+Para adicionar a loja, abra a **App Store** do Umbrel, entre em **Community
+App Stores** e cole a URL GitHub deste repositório. Instale o app desejado e
+abra-o pelo painel do Umbrel.
+[Importação de lojas comunitárias](https://github.com/getumbrel/umbrel-community-app-store#how-to-use)
+
+## Adicionar apps à loja
+
+1. Preserve `id: ownbrief` no arquivo `umbrel-app-store.yml`. O nome visível
+   da loja é **Loja do Gabriel**. O prefixo `ownbrief-` mantém a compatibilidade
+   com o ID histórico da loja.
+2. Escolha um ID único com esse prefixo, como `ownbrief-meu-app`. Crie uma
+   pasta na raiz com esse mesmo nome e inclua nela `umbrel-app.yml` e
+   `docker-compose.yml`. Use o ID completo no campo `id` do manifesto.
+   [Template oficial](https://github.com/getumbrel/umbrel-community-app-store/tree/1b147ae7209f42ef37917a94af2d99cf5b77cc7d)
+3. Defina uma porta livre no manifesto, configure o proxy para o serviço do
+   app e use imagens compatíveis com a arquitetura de destino. Para dados
+   persistentes, use caminhos sob `${APP_DATA_DIR}`.
+4. Valide a instalação e a atualização no Umbrel. Em versões posteriores,
+   aumente a versão no manifesto e preserve o ID, o diretório e os caminhos
+   de dados do app.
+
+## Ownbrief
+
+O Ownbrief usa a porta `3081` do gateway autenticado do Umbrel e uma rede
+privada para o nginx e a API. A interface acessa `/api/v1` e `/health` na
+mesma origem. O Compose usa imagens públicas, sem builds no Umbrel.
+[Gateway do umbrelOS 2.0.1](https://github.com/getumbrel/umbrel/blob/2.0.1/packages/umbreld/source/modules/app-gateway/app-gateway.ts)
+
+### Preparar uma atualização
 
 1. Gere a versão no workflow de publicação do repositório público do Ownbrief.
-   Torne os dois pacotes GHCR públicos e salve o JSON do resumo em um arquivo em
-   sua máquina. A loja começa desativada até que as duas imagens estejam disponíveis.
+   Garanta que os dois pacotes GHCR estejam públicos e salve o JSON do resumo
+   em um arquivo local.
 2. A partir desta pasta, rode:
 
    ```bash
@@ -21,18 +49,14 @@ origem. O Compose usa imagens públicas, sem builds no Umbrel.
 
    O script acessa o GHCR sem credencial, confere os digests, a arquitetura
    `linux/amd64` e as labels de origem, versão e revisão de ambas as imagens.
-   Só depois atualiza o Compose e habilita a listagem. Revise os dois arquivos
-   juntos antes de publicar a loja em um repositório GitHub público próprio.
-   Em atualizações, use uma versão maior e revise também `releaseNotes`.
-3. Com a loja pública, abra a **App Store** do Umbrel, entre em **Community App
-   Stores**, cole a URL GitHub da loja e instale **Ownbrief**. Abra pelo painel
-   do Umbrel. O acesso usa a sessão Umbrel e a porta do manifesto deve estar livre.
-   [Importação de lojas comunitárias](https://github.com/getumbrel/umbrel-community-app-store#how-to-use)
+   Só depois atualiza o Compose e o manifesto do Ownbrief. Use uma versão
+   maior que a registrada no manifesto, revise os dois arquivos juntos e atualize
+   `releaseNotes`.
 
 Rode os testes locais do preparador com `python3 -m unittest discover -s scripts -v`.
 Eles usam respostas de registro simuladas.
 
-## Verificar no Umbrel
+### Verificar no Umbrel
 
 - Abra o app pelo painel e confira os contadores. Em seguida, abra o mesmo
   endereço em uma janela privada sem sessão. Confirme que tanto a página quanto
@@ -45,13 +69,12 @@ Eles usam respostas de registro simuladas.
   iniciando. API e banco ficam em redes privadas e o nginx é acessado pelo
   gateway, de modo que o Compose não publica portas.
 
-## Dados e atualizações
+### Dados e compatibilidade
 
-O PostgreSQL 16 fica no diretório persistente do app, declarado em
-`${APP_DATA_DIR}/data/postgres`. O Umbrel gerencia e pode realocar essa raiz. Ele
-deriva `APP_SEED` para este ID
-de app e o Compose usa esse valor como senha do banco. Preserve o ID da loja,
-o ID do app e o armazenamento ao atualizar. Ao transferir dados para outro
+Preserve o ID `ownbrief-ownbrief`, o diretório de mesmo nome e o volume
+persistente do PostgreSQL 16 em `${APP_DATA_DIR}/data/postgres`. O Umbrel
+gerencia essa raiz de dados e deriva `APP_SEED` para o ID do app. O Compose
+usa esse valor como senha do banco. Ao transferir dados para outro
 Umbrel, prefira backup lógico e restauração para usar a credencial da instalação
 de destino. Faça backup antes de atualizar ou desinstalar.
 
