@@ -5,7 +5,7 @@ name: Ownbrief
 tagline: Seus feeds RSS e Atom em um só lugar
 icon: https://raw.githubusercontent.com/GabrielNatucci/Ownbrief/73483c2740bf90c35822c181d8cc79e8ec9606cb/frontend/public/favicon.svg
 category: media
-version: "0.1.4"
+version: "0.1.5"
 port: 3081
 path: ""
 description: >-
@@ -22,4 +22,4 @@ gallery:
   - https://raw.githubusercontent.com/GabrielNatucci/Ownbrief/73483c2740bf90c35822c181d8cc79e8ec9606cb/docs/dark-theme.png
 storage:
   dataRoot: data
-releaseNotes: Atualização automática dos feeds às 6h e às 18h no horário de São Paulo.
+releaseNotes: Animação suave ao abrir e fechar o menu lateral no celular, com suporte a movimento reduzido.
