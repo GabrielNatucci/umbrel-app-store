@@ -3,8 +3,9 @@ x-backend: &backend
   platform: linux/amd64
   working_dir: /app
   restart: unless-stopped
+  networks: [securo]
   entrypoint: ["sh", "-c", 'alembic current --check-heads && exec "$$@"', "sh"]
-  environment:
+  environment: &backend-env
     DATABASE_URL: postgresql+asyncpg://postgres:db${APP_SEED:?Umbrel must provide APP_SEED}@db:5432/securo
     SECRET_KEY: securo${APP_SEED:?Umbrel must provide APP_SEED}
     REQUIRE_SECRET_KEY: "true"
@@ -13,6 +14,8 @@ x-backend: &backend
     AGENTS_KNOWLEDGE_STORAGE_PATH: /app/data/agent_knowledge
     FRONTEND_URL: http://${APP_DOMAIN:?Umbrel must provide APP_DOMAIN}:${APP_PROXY_PORT:?Umbrel must provide APP_PROXY_PORT}
     TRUSTED_PROXY_HOPS: "2"
+    AGENTS_ENABLED: "true"
+    AGENTS_BUILTIN_MCP_URL: http://mcp-server:8765/mcp
   volumes:
     - ${APP_DATA_DIR}/data/attachments:/app/data/attachments
     - ${APP_DATA_DIR}/data/backups:/app/data/backups
@@ -33,6 +36,7 @@ services:
     image: pgvector/pgvector:pg16@sha256:484e838076e04939d27d3e176e91c86eea96236126023be8d3059761122e579f
     platform: linux/amd64
     restart: unless-stopped
+    networks: [securo]
     command: ["postgres", "-c", "jit=off"]
     environment:
       POSTGRES_USER: postgres
@@ -50,6 +54,7 @@ services:
     image: redis:8-alpine@sha256:87c61606a75b9881ae72965b6c1e3a6d676294877cad108035812c34b06b7434
     platform: linux/amd64
     restart: unless-stopped
+    networks: [securo]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -66,6 +71,9 @@ services:
   backend:
     <<: *backend
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1
+    environment:
+      <<: *backend-env
+      AGENTS_EXTERNAL_MCP_URL: http://127.0.0.1:8765/mcp
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=5)"]
       interval: 5s
@@ -76,6 +84,7 @@ services:
     image: ghcr.io/securo-finance/securo-frontend@sha256:d2881ebcb59e58a4b84a74c63008574eb9d9d621330b6a7e9914c7667d2496f7
     platform: linux/amd64
     restart: unless-stopped
+    networks: [default, securo]
     environment:
       BACKEND_URL: http://backend:8000
       FRONTEND_URL: http://${APP_DOMAIN:?Umbrel must provide APP_DOMAIN}:${APP_PROXY_PORT:?Umbrel must provide APP_PROXY_PORT}
@@ -87,3 +96,19 @@ services:
   celery-beat:
     <<: *backend
     command: celery -A app.worker beat --loglevel=info
+  mcp-server:
+    <<: *backend
+    command: uvicorn mcp_server.main:app --host 0.0.0.0 --port 8765
+    ports:
+      - "127.0.0.1:8765:8765"
+    volumes:
+      - ${APP_DATA_DIR}/data/embedding_models:/app/data/embedding_models
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/health', timeout=5)"]
+      interval: 5s
+      timeout: 6s
+      start_period: 30s
+      retries: 12
+
+networks:
+  securo: {}

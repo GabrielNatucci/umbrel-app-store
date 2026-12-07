@@ -4,7 +4,7 @@ name: Securo
 tagline: Suas finanças pessoais sob seu controle
 icon: https://raw.githubusercontent.com/securo-finance/securo/efd9291f5b7be5c7f2040c1e424aed2e0b523d50/docs/logo.svg
 category: finance
-version: "0.25.0"
+version: "0.25.0+umbrel.1"
 port: 3082
 path: ""
 description: >-
@@ -19,4 +19,4 @@ gallery:
   - https://raw.githubusercontent.com/securo-finance/securo/efd9291f5b7be5c7f2040c1e424aed2e0b523d50/docs/screenshot.png
 storage:
   dataRoot: data
-releaseNotes: Primeira integração local do Securo 0.25.0 para Umbrel.
+releaseNotes: Integração MCP para agentes e Hermes com acesso pelo loopback do Umbrel. Mantém o Securo na versão 0.25.0.

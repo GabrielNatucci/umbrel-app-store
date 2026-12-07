@@ -6,6 +6,8 @@ Loja comunitária pessoal para reunir apps no umbrelOS.
 
 - **Ownbrief** (`gabriel-ownbrief`) — agregador de feeds RSS e Atom para
   umbrelOS 2.0.1 em Intel x86_64.
+- **Securo** (`gabriel-securo`) — finanças pessoais com suporte a MCP no
+  umbrelOS em x86_64. [Configurar o Securo no Hermes](#securo-e-hermes)
 
 Para adicionar a loja, abra a **App Store** do Umbrel, entre em **Community
 App Stores** e cole a URL GitHub deste repositório. Instale o app desejado e
@@ -85,3 +87,86 @@ Faça backup antes de atualizar ou desinstalar.
 Se já usava o Ownbrief pelo Dockge, a instalação nativa começa com seu próprio
 banco. Para transferir os dados, faça um `pg_dump` na origem e restaure em uma
 instalação nativa separada. O volume do Dockge permanece com a stack antiga.
+
+## Securo e Hermes
+
+O pacote `0.25.0+umbrel.1` mantém as imagens Securo 0.25.0 para
+`linux/amd64`. O serviço `mcp-server` reutiliza a imagem do backend e aguarda
+o banco, o Redis e a migração. O backend usa `http://mcp-server:8765/mcp`
+pela rede Docker do Securo. A interface web continua na porta `3082`, com
+autenticação do Umbrel. O MCP fica fora desse gateway e o único bind no
+host é `127.0.0.1:8765`. A proteção do bind em loopback requer Docker Engine
+28.0.0 ou posterior.
+[Compose do Securo 0.25.0](https://github.com/securo-finance/securo/blob/v0.25.0/docker-compose.prod.yml#L303-L317),
+[Publicação de portas no Docker](https://docs.docker.com/engine/network/port-publishing/).
+
+A atualização usa o mesmo ID `gabriel-securo`, os mesmos caminhos em
+`${APP_DATA_DIR}/data` e o mesmo `APP_SEED`. Atualize a instalação existente
+pelo Umbrel para preservar o banco, os anexos, os backups e a base de
+conhecimento. O backend e o MCP derivam a chave de assinatura dos JWTs a
+partir da `SECRET_KEY` que a instalação já usa.
+[Derivação da chave MCP no Securo 0.25.0](https://github.com/securo-finance/securo/blob/v0.25.0/backend/app/agents/mcp/keys.py).
+
+### Conectar o Hermes
+
+1. No Securo, selecione o espaço de trabalho que o Hermes poderá acessar.
+   Com uma conta que tenha permissão de escrita nele, abra **Agentes →
+   Conexões → Acesso MCP externo** e clique em **Gerar token**. O JWT é
+   vinculado ao usuário e ao espaço de trabalho e expira em 90 dias por padrão.
+   Use esse JWT como credencial Bearer.
+   [Emissão do token no Securo 0.25.0](https://github.com/securo-finance/securo/blob/v0.25.0/backend/app/agents/api/mcp_tokens.py).
+2. Se o Hermes rodar diretamente no host Umbrel, use o loopback do host.
+   Se ele rodar em outra máquina, mantenha este túnel aberto na máquina que
+   executa o Hermes, usando o endereço e a conta SSH do seu Umbrel:
+
+   ```bash
+   ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:8765:127.0.0.1:8765 usuario@umbrel.local
+   ```
+
+   Em um contêiner, o loopback pertence ao próprio contêiner. Execute o
+   túnel no mesmo namespace de rede do processo Hermes para usar esse endereço.
+3. No `.env` do perfil Hermes ativo (por padrão, `~/.hermes/.env`), salve o
+   token em `MCP_SECURO_API_KEY`, com permissões de leitura restritas ao
+   usuário do Hermes. Adicione a entrada abaixo a `mcp_servers` no
+   `config.yaml` do mesmo perfil. O exemplo habilita duas ferramentas de
+   consulta. O transporte é Streamable HTTP.
+
+   ```yaml
+   mcp_servers:
+     securo:
+       url: "http://127.0.0.1:8765/mcp"
+       headers:
+         Authorization: "Bearer ${MCP_SECURO_API_KEY}"
+       tools:
+         include: [list_transactions, get_net_worth]
+   ```
+
+   [MCP no Hermes Agent](https://hermesagent.com/docs/user-guide/features/mcp),
+   [Especificação Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http).
+4. Execute `hermes mcp test securo` para verificar se o Hermes consegue
+   autenticar e listar ferramentas. Inicie uma nova sessão ou execute
+   `/reload mcp` em uma sessão aberta para carregar a configuração.
+
+O Securo revalida o acesso ao espaço e as permissões a cada chamada de
+ferramenta. No Securo 0.25.0, ferramentas que aceitam `apply: true` podem
+gravar diretamente quando o token externo representa um usuário com
+permissão de escrita. O filtro `include` do exemplo limita o conjunto
+exposto ao Hermes a consultas. Qualquer cliente com o mesmo JWT pode chamar
+as ferramentas que o Securo autoriza para aquele usuário.
+[Autorização do MCP no Securo 0.25.0](https://github.com/securo-finance/securo/blob/v0.25.0/backend/mcp_server/registry.py#L112-L137).
+
+Para substituir um token expirado, gere outro no painel, atualize o `.env`
+do Hermes e recarregue a conexão. Para invalidar todos os tokens MCP antes
+do vencimento, configure uma nova `AGENTS_MCP_JWT_SECRET` aleatória e
+idêntica no ambiente compartilhado do backend e do MCP no Compose, e
+reinicie os serviços que usam essa configuração. Preserve a `SECRET_KEY`
+e o `APP_SEED`.
+
+### Verificar a conexão
+
+Com o túnel ativo ou no próprio host Umbrel, `GET /health` em
+`http://127.0.0.1:8765` retorna o estado do processo e a quantidade de
+ferramentas. `POST /mcp` sem o Bearer deve retornar `401`. O Securo
+responde a `GET /mcp` com `405`. Para verificar o escopo do token, execute
+uma consulta pelo Hermes e confira se os resultados pertencem ao espaço
+de trabalho selecionado.
