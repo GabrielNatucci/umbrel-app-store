@@ -6,7 +6,7 @@ services:
       PROXY_AUTH_ADD: "true"
 
   web:
-    image: ghcr.io/gabrielnatucci/ownbrief-frontend@sha256:2b37f89f98a4c4925ae51a86757d0c5d2739531d714f9cbc803ff89a45985d25 # ownbrief-release frontend
+    image: ghcr.io/gabrielnatucci/ownbrief-frontend@sha256:29d32c22ae73344961e769eade4583df5b7a761021989fc9ce1e966db309a068 # ownbrief-release frontend
     platform: linux/amd64
     restart: on-failure
     init: true
@@ -22,7 +22,7 @@ services:
       retries: 6
 
   api:
-    image: ghcr.io/gabrielnatucci/ownbrief-backend@sha256:de27022b88ebf22caa8e7db2abf0fb747e760567f498f9370d227b267b5cac5a # ownbrief-release backend
+    image: ghcr.io/gabrielnatucci/ownbrief-backend@sha256:75c255a23a3856081eab9e72a9cb269b635ab2eb808bc138e493cf2fc8cf3ba8 # ownbrief-release backend
     platform: linux/amd64
     restart: on-failure
     init: true
