@@ -10,6 +10,9 @@ Loja comunitária pessoal para reunir apps no umbrelOS.
   umbrelOS em x86_64. [Configurar o Securo no Hermes](#securo-e-hermes)
 - **Mitra** (`gabriel-mitra`) — calendário e tarefas para umbrelOS 2.0.1 em
   Intel x86_64. [Configurar o Mitra](#mitra)
+- **Hermes WebUI** (`gabriel-hermes-webui`) — interface web com uma instância
+  própria do Hermes Agent para umbrelOS 2.0.1 em x86_64.
+  [Configurar o Hermes WebUI](#hermes-webui)
 
 Para adicionar a loja, abra a **App Store** do Umbrel, entre em **Community
 App Stores** e cole a URL GitHub deste repositório. Instale o app desejado e
@@ -49,6 +52,34 @@ em acesso pela rede. [Configuração do Mitra v0.8.0](https://github.com/a11dela
 
 Faça backup de `${APP_DATA_DIR}/data/mitra` com o app parado. A pasta guarda
 o SQLite, os anexos e as configurações. [Backup e restauração](https://github.com/a11delavar/mitra/blob/v0.8.0/docs/backups.pt.md)
+
+## Hermes WebUI
+
+1. Abra o Hermes WebUI pelo painel do Umbrel e entre com sua conta Umbrel.
+   Mantenha a autenticação do gateway ligada nas configurações do app. O
+   login protege a interface, a API e o terminal integrado. A porta `3084`
+   pertence ao gateway, que encaminha as requisições para a porta `8787`
+   em uma rede Docker exclusiva do app.
+2. Aguarde a primeira inicialização. O contêiner baixa e verifica o código
+   do Hermes Agent v0.23.6 e instala as dependências do WebUI e do agente.
+   Essa etapa precisa de internet e pode levar alguns minutos. Se o gateway
+   ainda indicar que o app está iniciando, consulte os logs do app no Umbrel.
+3. No assistente inicial, escolha um provedor e um modelo. Informe a chave
+   de API ou autorize a conta do provedor quando solicitado. Para um servidor
+   de modelos próprio, use uma URL acessível a partir do contêiner.
+   `localhost` aponta para o próprio contêiner. Envie uma mensagem de teste
+   para confirmar a configuração. [Assistente de configuração do Hermes WebUI](https://github.com/nesquena/hermes-webui/blob/v0.52.777/docs/onboarding.md)
+
+Esta instalação tem seu próprio agente, perfis, credenciais, conversas e
+arquivos de trabalho. Ela começa com dados vazios e funciona de forma
+independente do app oficial Hermes Agent e de outras instalações. Faça backup
+de `${APP_DATA_DIR}/data/hermes` com o app parado. Atualize a imagem e o agente
+pelo pacote da loja, preservando essa pasta. O agente roda dentro do WebUI
+para o chat. Tarefas agendadas e integrações de mensagens que precisam do
+daemon Hermes Gateway exigem configuração separada. [Modos Docker do Hermes WebUI](https://github.com/nesquena/hermes-webui/blob/v0.52.777/docs/docker.md)
+
+Com o PyYAML disponível, rode `python3 -m unittest discover -s scripts -p test_hermes_webui.py -v`
+para conferir o manifesto, o gateway e o volume do pacote.
 
 ## Ownbrief
 

@@ -1,0 +1,26 @@
+manifestVersion: 1
+id: gabriel-hermes-webui
+name: Hermes WebUI
+tagline: Converse com o Hermes Agent pelo navegador
+icon: https://raw.githubusercontent.com/nesquena/hermes-webui/v0.52.777/static/favicon-512.png
+category: ai
+version: "0.52.777"
+port: 3084
+path: ""
+description: >-
+  Interface web para conversar com o Hermes Agent e gerenciar sessões,
+  perfis e arquivos de trabalho. Inclui uma instância própria do agente.
+  Escolha um provedor e um modelo no primeiro acesso pelo Umbrel.
+developer: nesquena
+website: https://github.com/nesquena/hermes-webui
+repo: https://github.com/nesquena/hermes-webui
+support: https://github.com/nesquena/hermes-webui/issues
+dependencies: []
+gallery:
+  - https://raw.githubusercontent.com/nesquena/hermes-webui/v0.52.777/docs/images/ui-sessions.png
+  - https://raw.githubusercontent.com/nesquena/hermes-webui/v0.52.777/docs/images/ui-workspace.png
+storage:
+  dataRoot: data
+releaseNotes: >-
+  Primeira versão para umbrelOS 2.0.1 em x86_64, com Hermes Agent v0.23.6
+  e acesso pelo gateway autenticado do Umbrel.

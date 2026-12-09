@@ -1,0 +1,50 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: gabriel-hermes-webui_web_1
+      APP_PORT: "8787"
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    image: ghcr.io/nesquena/hermes-webui@sha256:17a407eb76cf51e4651a76ae5ea848bd89d9ac99bcebd7df78715627ec946e5e
+    platform: linux/amd64
+    restart: on-failure
+    init: true
+    networks: [hermes]
+    environment:
+      HERMES_HOME: /home/hermeswebui/.hermes
+      HERMES_WRITE_SAFE_ROOT: /home/hermeswebui/.hermes
+      HERMES_WEBUI_AGENT_DIR: /opt/hermes
+      HERMES_WEBUI_STATE_DIR: /home/hermeswebui/.hermes/webui
+      HERMES_WEBUI_DEFAULT_WORKSPACE: /home/hermeswebui/.hermes/workspace
+      # Allow onboarding through the authenticated gateway on this app-only network.
+      HERMES_WEBUI_ONBOARDING_OPEN: "1"
+      UV_PYTHON: "3.14"
+    volumes:
+      - ${APP_DATA_DIR}/data/hermes:/home/hermeswebui/.hermes
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        # Supply Agent v0.23.6 in an upstream discovery path before running image init.
+        if [ ! -f /opt/hermes/pyproject.toml ]; then
+          stage=$$(mktemp -d /opt/hermes-source.XXXXXX)
+          trap 'rm -rf "$$stage"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+            --retry 3 --connect-timeout 15 --max-time 300 \
+            https://codeload.github.com/NousResearch/hermes-agent/tar.gz/a6d60eda2aa6d0bf59189a79647ca8e35600a141 \
+            -o "$$stage/agent.tar.gz"
+          printf '%s  %s\n' bf8032249be5d5e64bbed77aef555dbc67da90ee3897388047a030feec44a0c7 \
+            "$$stage/agent.tar.gz" | sha256sum --check -
+          mkdir "$$stage/source"
+          tar -xzf "$$stage/agent.tar.gz" --strip-components=1 --no-same-owner -C "$$stage/source"
+          test -f "$$stage/source/pyproject.toml"
+          test -f "$$stage/source/run_agent.py"
+          mv -T "$$stage/source" /opt/hermes
+          rm -rf "$$stage"
+          trap - EXIT
+        fi
+        exec /hermeswebui_init.bash
+
+networks:
+  hermes: {}
