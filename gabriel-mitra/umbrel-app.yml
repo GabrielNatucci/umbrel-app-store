@@ -1,0 +1,30 @@
+manifestVersion: 1
+id: gabriel-mitra
+name: Mitra
+tagline: Planeje eventos e tarefas em um só calendário
+icon: https://raw.githubusercontent.com/a11delavar/mitra/7d94ddec3f71ce84ecd498e441f8afb982ded02b/assets/mitra.svg
+category: files
+version: "0.8.0"
+port: 3083
+path: ""
+description: >-
+  Organize eventos, tarefas e rotinas em um calendário auto-hospedado.
+  Planeje sua semana e sincronize calendários e tarefas com serviços como
+  CalDAV, Apple Calendar e Todoist.
+website: https://mitracal.com
+repo: https://github.com/a11delavar/mitra
+support: https://github.com/a11delavar/mitra/issues
+developer: a11delavar
+dependencies: []
+gallery:
+  - https://raw.githubusercontent.com/a11delavar/mitra/7d94ddec3f71ce84ecd498e441f8afb982ded02b/assets/screenshots/week-light.webp
+  - https://raw.githubusercontent.com/a11delavar/mitra/7d94ddec3f71ce84ecd498e441f8afb982ded02b/releases/0.8/routines-light.webp
+storage:
+  dataRoot: data
+environment:
+  - name: MITRA_URL
+    services: [web]
+    note: Informe a origem que você usa no navegador, incluindo HTTPS e a porta, se houver.
+releaseNotes: >-
+  Primeira versão para Umbrel, com rotinas e sequências, integração com
+  Todoist, estados de eventos e vencimentos de tarefas visíveis no calendário.

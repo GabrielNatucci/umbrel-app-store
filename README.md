@@ -8,6 +8,8 @@ Loja comunitária pessoal para reunir apps no umbrelOS.
   umbrelOS 2.0.1 em Intel x86_64.
 - **Securo** (`gabriel-securo`) — finanças pessoais com suporte a MCP no
   umbrelOS em x86_64. [Configurar o Securo no Hermes](#securo-e-hermes)
+- **Mitra** (`gabriel-mitra`) — calendário e tarefas para umbrelOS 2.0.1 em
+  Intel x86_64. [Configurar o Mitra](#mitra)
 
 Para adicionar a loja, abra a **App Store** do Umbrel, entre em **Community
 App Stores** e cole a URL GitHub deste repositório. Instale o app desejado e
@@ -29,6 +31,24 @@ abra-o pelo painel do Umbrel.
 4. Valide a instalação e a atualização no Umbrel. Em versões posteriores,
    aumente a versão no manifesto e preserve o ID, o diretório e os caminhos
    de dados do app.
+
+## Mitra
+
+Abra o Mitra pelo painel do Umbrel. A porta `3083` é do gateway autenticado,
+que encaminha as requisições à porta `3000` do contêiner. Mantenha a
+autenticação do gateway ligada. O Mitra inicia com um único perfil local e
+usa o login do Umbrel para proteger o acesso.
+
+Por padrão, `MITRA_URL` usa `http://<nome-do-umbrel>.local:3083`. Se você
+acessar por HTTPS ou por outro endereço fixo, ajuste `MITRA_URL` nas
+configurações do app para a origem exata do navegador, com protocolo e porta
+quando necessário. O Mitra usa essa URL para links absolutos e redirecionamentos
+de OAuth/OIDC, e marca os cookies dessas integrações como `Secure` quando
+ela usa HTTPS. Instalação como PWA e lembretes no navegador requerem HTTPS
+em acesso pela rede. [Configuração do Mitra v0.8.0](https://github.com/a11delavar/mitra/blob/v0.8.0/docs/configuration.pt.md)
+
+Faça backup de `${APP_DATA_DIR}/data/mitra` com o app parado. A pasta guarda
+o SQLite, os anexos e as configurações. [Backup e restauração](https://github.com/a11delavar/mitra/blob/v0.8.0/docs/backups.pt.md)
 
 ## Ownbrief
 

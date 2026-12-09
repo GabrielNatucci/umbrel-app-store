@@ -1,0 +1,17 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: gabriel-mitra_web_1
+      APP_PORT: "3000"
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    image: ghcr.io/a11delavar/mitra@sha256:073a848c05ddc5d63a82ac06efdb0f963b9f5631c7012e1a0d3013f8e8c1f1a6
+    platform: linux/amd64
+    restart: on-failure
+    init: true
+    environment:
+      # Keep the public origin stable even when the image probes localhost.
+      MITRA_URL: http://${APP_DOMAIN:?Umbrel must provide APP_DOMAIN}:${APP_PROXY_PORT:?Umbrel must provide APP_PROXY_PORT}
+    volumes:
+      - ${APP_DATA_DIR}/data/mitra:/app/data
